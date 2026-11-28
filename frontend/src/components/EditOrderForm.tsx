@@ -26,6 +26,21 @@ const OPCIONES_PAGO: { value: PaymentMethod; label: string }[] = [
 
 const MARCAS_TARJETA = ["AMERICAN EXPRESS", "VISA", "MASTERCARD", "DISCOVER", "Otro"];
 
+const CAPACIDADES_IPHONE = ["128 GB", "256 GB", "512 GB", "1 TB"];
+const SUFIJO_CAPACIDAD = /\s(128 GB|256 GB|512 GB|1 TB)$/;
+
+// Separa "iPhone 16 Pro 256 GB" en nombre base y capacidad.
+function separarCapacidad(nombre: string): { base: string; capacidad: string } {
+  const m = nombre.match(SUFIJO_CAPACIDAD);
+  return m
+    ? { base: nombre.replace(SUFIJO_CAPACIDAD, ""), capacidad: m[1] }
+    : { base: nombre, capacidad: "" };
+}
+
+function esIphone(nombre: string): boolean {
+  return /^iPhone\b/i.test(nombre);
+}
+
 const formatearMoneda = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -335,6 +350,23 @@ export default function EditOrderForm({ order }: { order: Order }) {
                     onChange={(e) => handleItemChange(index, "name", e.target.value)}
                     className={inputClass}
                   />
+                  {esIphone(item.name) && (
+                    <select
+                      value={separarCapacidad(item.name).capacidad}
+                      onChange={(e) => {
+                        const { base } = separarCapacidad(item.name);
+                        handleItemChange(index, "name", e.target.value ? `${base} ${e.target.value}` : base);
+                      }}
+                      className={`${inputClass} mt-3`}
+                    >
+                      <option value="">Sin capacidad</option>
+                      {CAPACIDADES_IPHONE.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
                 <div className="sm:col-span-3">
                   <label className={labelClass}>Modelo LLA / JA</label>

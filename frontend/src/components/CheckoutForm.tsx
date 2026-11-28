@@ -14,13 +14,20 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
 
 const EMPTY_FORM = { name: "", email: "", phone: "", address: "" };
 
+const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB"];
+
 export default function CheckoutForm() {
   const router = useRouter();
   const { items, total, clear } = useCart();
   const breakdown = calcTaxBreakdown(total);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [storage, setStorage] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+
+  const iphoneWithoutStorage = items.some(
+    ({ product }) => product.category === "iPhone" && !storage[product._id]
+  );
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -34,6 +41,10 @@ export default function CheckoutForm() {
       setError("Tu carrito está vacío.");
       return;
     }
+    if (iphoneWithoutStorage) {
+      setError("Elige la capacidad de cada iPhone.");
+      return;
+    }
 
     setSending(true);
 
@@ -43,7 +54,11 @@ export default function CheckoutForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: form,
-          items: items.map((i) => ({ productId: i.product._id, quantity: i.quantity })),
+          items: items.map((i) => ({
+            productId: i.product._id,
+            quantity: i.quantity,
+            storage: i.product.category === "iPhone" ? storage[i.product._id] : undefined,
+          })),
         }),
       });
 
@@ -93,7 +108,7 @@ router.push(`/ordenes?nuevo=${data._id}`);
 
         <button
           type="submit"
-          disabled={sending || items.length === 0}
+          disabled={sending || items.length === 0 || iphoneWithoutStorage}
           className="w-full rounded-full bg-[#0066cc] py-3 text-lg text-white transition hover:bg-[#0071e3] disabled:cursor-not-allowed disabled:bg-gray-400"
         >
           {sending ? "Enviando pedido..." : "Confirmar pedido"}
@@ -104,11 +119,32 @@ router.push(`/ordenes?nuevo=${data._id}`);
         <h2 className="text-xl font-semibold">Tu pedido</h2>
         <ul className="mt-4 space-y-3 text-[15px]">
           {items.map(({ product, quantity }) => (
-            <li key={product._id} className="flex justify-between gap-4">
-              <span>
-                {product.name} <span className="text-[#6e6e73]">× {quantity}</span>
-              </span>
-              <span>{priceFormatter.format(product.price * quantity)}</span>
+            <li key={product._id} className="space-y-2">
+              <div className="flex justify-between gap-4">
+                <span>
+                  {product.name}
+                  {product.category === "iPhone" && storage[product._id] && ` ${storage[product._id]}`}{" "}
+                  <span className="text-[#6e6e73]">× {quantity}</span>
+                </span>
+                <span>{priceFormatter.format(product.price * quantity)}</span>
+              </div>
+              {product.category === "iPhone" && (
+                <select
+                  value={storage[product._id] ?? ""}
+                  onChange={(e) => setStorage((prev) => ({ ...prev, [product._id]: e.target.value }))}
+                  required
+                  className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-[15px] outline-none focus:border-[#0066cc]"
+                >
+                  <option value="" disabled>
+                    Elige la capacidad
+                  </option>
+                  {IPHONE_STORAGE_OPTIONS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              )}
             </li>
           ))}
         </ul>
