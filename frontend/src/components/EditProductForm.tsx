@@ -128,7 +128,7 @@ export default function EditProductForm({ product }: { product: Product }) {
           </div>
           <div>
             <label className={labelClass}>URL de la imagen</label>
-            <input name="image" value={form.image} onChange={handleChange} placeholder="/images/..." className={inputClass} />
+            <input name="image" value={form.image} onChange={handleChange} placeholder="https://ejemplo.com/imagen.jpg" className={inputClass} />
           </div>
           <div className="sm:col-span-2">
             <label className={labelClass}>Descripción</label>
