@@ -13,14 +13,9 @@ const nextConfig: NextConfig = {
   },
   images: {
   remotePatterns: [
-    {
-      protocol: "https",
-      hostname: "cdn.shopify.com",
-    },
-    {
-      protocol: "https",
-      hostname: "res.cloudinary.com",
-    },
+    // Acepta imágenes de cualquier host (http y https).
+    { protocol: "https", hostname: "**" },
+    { protocol: "http", hostname: "**" },
   ],
 },
 };
