@@ -14,7 +14,7 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
 
 const EMPTY_FORM = { name: "", email: "", phone: "", address: "" };
 
-const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB"];
+const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB", "2 TB"];
 
 export default function CheckoutForm() {
   const router = useRouter();

@@ -48,7 +48,7 @@ async function generatePdfBuffer(html: string): Promise<Buffer> {
   return Buffer.from(pdfUint8Array);
 }
 
-const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB"];
+const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB", "2 TB"];
 
 export async function createOrder(req: Request, res: Response, next: NextFunction) {
   try {
