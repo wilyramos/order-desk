@@ -12,7 +12,8 @@
     "scrape:apple": "tsx src/scripts/scrape-apple-store.ts",
     "seed:en": "tsx src/seed/seed-products-en.ts",
     "import:iphones-en": "tsx src/scripts/import-iphones-en.ts",
-    "stock:set": "tsx src/scripts/set-stock.ts"
+    "stock:set": "tsx src/scripts/set-stock.ts",
+    "migrate:quitar-guiones": "tsx src/scripts/quitar-guiones-nombres.ts"
   },
   "dependencies": {
     "@getbrevo/brevo": "^6.2.0",
