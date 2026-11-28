@@ -48,6 +48,8 @@ async function generatePdfBuffer(html: string): Promise<Buffer> {
   return Buffer.from(pdfUint8Array);
 }
 
+const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB"];
+
 export async function createOrder(req: Request, res: Response, next: NextFunction) {
   try {
     const { customer, items, payment } = req.body;
@@ -70,9 +72,18 @@ export async function createOrder(req: Request, res: Response, next: NextFunctio
         return res.status(404).json({ message: `Product not found: ${item.productId}` });
       }
 
+      // Los iPhone llevan la capacidad al final del nombre (p. ej. "iPhone 16 Pro 256 GB").
+      let name = product.name;
+      if (product.category === "iPhone") {
+        if (!IPHONE_STORAGE_OPTIONS.includes(item.storage)) {
+          return res.status(400).json({ message: `Selecciona la capacidad de ${product.name}` });
+        }
+        name = `${product.name} ${item.storage}`;
+      }
+
       orderItems.push({
         product: String(product._id),
-        name: product.name,
+        name,
         sku: String(product._id).slice(-8).toUpperCase(),
         serialNumber: "",
         imei: "",
