@@ -150,6 +150,13 @@ async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
             >
               Ver bolsa <span className="ml-0.5">›</span>
             </Link>
+
+            <Link
+              href={`/products/${product._id}/editar`}
+              className="mt-3 text-center text-sm text-[#6e6e73] hover:text-[#1d1d1f] hover:underline"
+            >
+              Editar producto
+            </Link>
           </div>
         </div>
       </section>

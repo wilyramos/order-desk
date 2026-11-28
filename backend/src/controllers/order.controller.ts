@@ -90,8 +90,11 @@ export async function createOrder(req: Request, res: Response, next: NextFunctio
     const tax = round2(subtotal * taxRate);
     total = round2(subtotal + tax);
 
-    const count = await Order.countDocuments();
-    const invoiceNumber = `INV-${String(count + 1).padStart(6, "0")}`;
+    // Formato igual al del formulario de edición: "MD" + 8 dígitos, sin repetir.
+    let invoiceNumber = "";
+    do {
+      invoiceNumber = `MD${Math.floor(10000000 + Math.random() * 90000000)}`;
+    } while (await Order.exists({ invoiceNumber }));
     const customerNumber = `C${createHash("sha256")
       .update(String(customer.email).toLowerCase())
       .digest("hex")
