@@ -21,12 +21,28 @@ export default function CheckoutForm() {
   const { items, total, clear } = useCart();
   const breakdown = calcTaxBreakdown(total);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [storage, setStorage] = useState<Record<string, string>>({});
+  // Capacidad de cada unidad: storage[productId][índice de la unidad]
+  const [storage, setStorage] = useState<Record<string, string[]>>({});
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
+  // Devuelve una capacidad (o "") por cada unidad del producto
+  function capacidadesDe(productId: string, cantidad: number): string[] {
+    const actuales = storage[productId] ?? [];
+    return Array.from({ length: cantidad }, (_, i) => actuales[i] ?? "");
+  }
+
+  function elegirCapacidad(productId: string, cantidad: number, unidad: number, valor: string) {
+    setStorage((prev) => {
+      const lista = capacidadesDe(productId, cantidad);
+      lista[unidad] = valor;
+      return { ...prev, [productId]: lista };
+    });
+  }
+
   const iphoneWithoutStorage = items.some(
-    ({ product }) => product.category === "iPhone" && !storage[product._id]
+    ({ product, quantity }) =>
+      product.category === "iPhone" && capacidadesDe(product._id, quantity).some((c) => !c)
   );
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -57,7 +73,7 @@ export default function CheckoutForm() {
           items: items.map((i) => ({
             productId: i.product._id,
             quantity: i.quantity,
-            storage: i.product.category === "iPhone" ? storage[i.product._id] : undefined,
+            storage: i.product.category === "iPhone" ? capacidadesDe(i.product._id, i.quantity) : undefined,
           })),
         }),
       });
@@ -122,29 +138,30 @@ router.push(`/ordenes?nuevo=${data._id}`);
             <li key={product._id} className="space-y-2">
               <div className="flex justify-between gap-4">
                 <span>
-                  {product.name}
-                  {product.category === "iPhone" && storage[product._id] && ` ${storage[product._id]}`}{" "}
-                  <span className="text-[#6e6e73]">× {quantity}</span>
+                  {product.name} <span className="text-[#6e6e73]">× {quantity}</span>
                 </span>
                 <span>{priceFormatter.format(product.price * quantity)}</span>
               </div>
-              {product.category === "iPhone" && (
-                <select
-                  value={storage[product._id] ?? ""}
-                  onChange={(e) => setStorage((prev) => ({ ...prev, [product._id]: e.target.value }))}
-                  required
-                  className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-[15px] outline-none focus:border-[#0066cc]"
-                >
-                  <option value="" disabled>
-                    Elige la capacidad
-                  </option>
-                  {IPHONE_STORAGE_OPTIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
+              {product.category === "iPhone" &&
+                capacidadesDe(product._id, quantity).map((valor, unidad) => (
+                  <select
+                    key={unidad}
+                    aria-label={`Capacidad unidad ${unidad + 1}`}
+                    value={valor}
+                    onChange={(e) => elegirCapacidad(product._id, quantity, unidad, e.target.value)}
+                    required
+                    className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-[15px] outline-none focus:border-[#0066cc]"
+                  >
+                    <option value="" disabled>
+                      {quantity > 1 ? `Capacidad unidad ${unidad + 1}` : "Elige la capacidad"}
                     </option>
-                  ))}
-                </select>
-              )}
+                    {IPHONE_STORAGE_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                ))}
             </li>
           ))}
         </ul>
