@@ -135,7 +135,12 @@ export default function EditOrderForm({ order }: { order: Order }) {
 
   function handleGeneralChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = e.target;
-    setGeneralInfo((prev) => ({ ...prev, [name]: value }));
+    // Si cambia la fecha de compra, la fecha de recojo se sincroniza con ella (sigue editable a mano)
+    setGeneralInfo((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === "createdAt" ? { pickedUpAt: value } : {}),
+    }));
 
     // Si cambia la fecha de compra, recalcula la fecha límite de devolución para todos los productos
     if (name === "createdAt") {
@@ -332,7 +337,7 @@ export default function EditOrderForm({ order }: { order: Order }) {
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className={labelClass}>Numero de producto (SKU)</label>
+                  <label className={labelClass}>Modelo LLA / JA</label>
                   <input
                     type="text"
                     value={item.sku}
