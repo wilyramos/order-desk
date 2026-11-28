@@ -48,7 +48,7 @@ async function generatePdfBuffer(html: string): Promise<Buffer> {
   return Buffer.from(pdfUint8Array);
 }
 
-const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB"];
+const IPHONE_STORAGE_OPTIONS = ["128 GB", "256 GB", "512 GB", "1 TB", "2 TB"];
 
 export async function createOrder(req: Request, res: Response, next: NextFunction) {
   try {
@@ -73,25 +73,34 @@ export async function createOrder(req: Request, res: Response, next: NextFunctio
       }
 
       // Los iPhone llevan la capacidad al final del nombre (p. ej. "iPhone 16 Pro 256 GB").
-      let name = product.name;
+      // Cada unidad tiene su propia capacidad: se crea una línea por unidad.
+      const sku = String(product._id).slice(-8).toUpperCase();
+      const lineas: { name: string; quantity: number }[] = [];
       if (product.category === "iPhone") {
-        if (!IPHONE_STORAGE_OPTIONS.includes(item.storage)) {
-          return res.status(400).json({ message: `Selecciona la capacidad de ${product.name}` });
+        const capacidades = Array.isArray(item.storage) ? item.storage : [];
+        if (capacidades.length !== quantity || !capacidades.every((c: unknown) => IPHONE_STORAGE_OPTIONS.includes(c as string))) {
+          return res.status(400).json({ message: `Selecciona la capacidad de cada unidad de ${product.name}` });
         }
-        name = `${product.name} ${item.storage}`;
+        for (const capacidad of capacidades) {
+          lineas.push({ name: `${product.name} ${capacidad}`, quantity: 1 });
+        }
+      } else {
+        lineas.push({ name: product.name, quantity });
       }
 
-      orderItems.push({
-        product: String(product._id),
-        name,
-        sku: String(product._id).slice(-8).toUpperCase(),
-        serialNumber: "",
-        imei: "",
-        price: product.price,
-        quantity,
-        quantityFulfilled: 0,
-        image: product.image,
-      });
+      for (const linea of lineas) {
+        orderItems.push({
+          product: String(product._id),
+          name: linea.name,
+          sku,
+          serialNumber: "",
+          imei: "",
+          price: product.price,
+          quantity: linea.quantity,
+          quantityFulfilled: 0,
+          image: product.image,
+        });
+      }
       total += product.price * quantity;
     }
 

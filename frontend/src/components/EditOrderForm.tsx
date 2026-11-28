@@ -26,8 +26,8 @@ const OPCIONES_PAGO: { value: PaymentMethod; label: string }[] = [
 
 const MARCAS_TARJETA = ["AMERICAN EXPRESS", "VISA", "MASTERCARD", "DISCOVER", "Otro"];
 
-const CAPACIDADES_IPHONE = ["128 GB", "256 GB", "512 GB", "1 TB"];
-const SUFIJO_CAPACIDAD = /\s(128 GB|256 GB|512 GB|1 TB)$/;
+const CAPACIDADES_IPHONE = ["128 GB", "256 GB", "512 GB", "1 TB", "2 TB"];
+const SUFIJO_CAPACIDAD = /\s(128 GB|256 GB|512 GB|1 TB|2 TB)$/;
 
 // Separa "iPhone 16 Pro 256 GB" en nombre base y capacidad.
 function separarCapacidad(nombre: string): { base: string; capacidad: string } {
